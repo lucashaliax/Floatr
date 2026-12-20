@@ -621,16 +621,6 @@
         }
       }
     },
-    "Open at login": {
-      "localizations": {
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abrir ao iniciar sessão"
-          }
-        }
-      }
-    },
     "Paused": {
       "localizations": {
         "pt-BR": {

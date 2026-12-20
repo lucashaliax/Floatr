@@ -65,7 +65,8 @@ Every shortcut can be changed in Floatr's settings. The controls work in any app
 - On-screen HUD like the system volume indicator
 - Runs invisibly (no Dock icon); optional menu bar icon
 - Updates itself: Check for Updates in About (and an optional weekly automatic check) downloads the latest release, verifies its signature and relaunches
-- Open at login, English and Portuguese interface
+- Nothing starts with your Mac: Safari opens Floatr in the background when it loads pages, and Floatr quits with Safari
+- English and Portuguese interface
 
 ## Requirements
 

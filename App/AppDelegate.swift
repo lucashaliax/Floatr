@@ -1,4 +1,5 @@
 import AppKit
+import ServiceManagement
 import SwiftUI
 import UserNotifications
 
@@ -37,6 +38,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         observeDarwin(DarwinName.event)
         observeDarwin(DarwinName.needsGesture)
         observeFrontmostApp()
+        followSafari()
         startUpdateChecks()
         MenuBarController.shared.update()
         model.refreshExtensionState()
@@ -66,11 +68,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
             return
         }
 
-        // First run, or the extension still needs to be turned on: show the window.
-        // Launched at login with everything set up: stay invisible.
+        // Opened by the extension (Safari running) with everything set up: stay invisible.
+        // Opened by the user with Safari closed, on first run, or with the extension off: show settings.
         SafariBridge.extensionEnabled { [weak self] enabled in
             guard let self else { return }
-            if !self.model.settings.onboardingDone || enabled == false { self.showSettings() }
+            if !self.model.settings.onboardingDone || enabled == false || SafariBridge.safariApp == nil { self.showSettings() }
         }
     }
 
@@ -154,6 +156,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         case DarwinName.event: model.handleExtensionEvent()
         case DarwinName.needsGesture: model.handleNeedsGesture()
         default: break
+        }
+    }
+
+    /// Floatr runs only while Safari does: the extension opens it, and it quits with Safari
+    /// (unless the settings window is open; then it quits when that closes).
+    private func followSafari() {
+        // Earlier versions were a login item; that's no longer needed.
+        if SMAppService.mainApp.status == .enabled { try? SMAppService.mainApp.unregister() }
+        let center = NSWorkspace.shared.notificationCenter
+        center.addObserver(forName: NSWorkspace.didTerminateApplicationNotification, object: nil, queue: .main) { [weak self] note in
+            let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
+            guard app?.bundleIdentifier == SafariBridge.safariBundleID else { return }
+            MainActor.assumeIsolated {
+                if self?.settingsWindow?.isVisible != true { NSApp.terminate(nil) }
+            }
+        }
+        NotificationCenter.default.addObserver(forName: NSWindow.willCloseNotification, object: nil, queue: .main) { [weak self] note in
+            MainActor.assumeIsolated {
+                guard let self, note.object as? NSWindow === self.settingsWindow, SafariBridge.safariApp == nil else { return }
+                NSApp.terminate(nil)
+            }
         }
     }
 

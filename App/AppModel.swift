@@ -1,6 +1,5 @@
 import AppKit
 import Combine
-import ServiceManagement
 
 /// App state shared by the settings window, the optional menu bar item and the hotkey router.
 @MainActor
@@ -22,7 +21,6 @@ final class AppModel: ObservableObject {
 
     @Published var extensionEnabled: Bool?
     @Published var accessibilityTrusted = AccessibilityPresser.isTrusted
-    @Published var launchAtLogin = SMAppService.mainApp.status == .enabled
     /// Shortcuts another app already registered.
     @Published var takenShortcuts: Set<PiPCommand> = []
     /// Title of the video that is floating, if any (from the extension's events).
@@ -132,7 +130,6 @@ final class AppModel: ObservableObject {
     func refreshExtensionState() {
         SafariBridge.extensionEnabled { [weak self] enabled in self?.extensionEnabled = enabled }
         accessibilityTrusted = AccessibilityPresser.isTrusted
-        launchAtLogin = SMAppService.mainApp.status == .enabled
     }
 
     /// The language the running process was started with; a different choice needs a relaunch.
@@ -148,12 +145,4 @@ final class AppModel: ObservableObject {
         NSApp.terminate(nil)
     }
 
-    func setLaunchAtLogin(_ on: Bool) {
-        do {
-            if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
-        } catch {
-            NSLog("Floatr: launch at login failed: \(error)")
-        }
-        launchAtLogin = SMAppService.mainApp.status == .enabled
-    }
 }

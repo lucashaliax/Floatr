@@ -131,16 +131,17 @@ ext_frameworks = add(oid("phase", "ext", "fw"), "PBXFrameworksBuildPhase", build
 # ---- build settings
 COMMON = {
     "ALWAYS_SEARCH_USER_PATHS": "NO",
+    "ARCHS": "arm64",  # Apple Silicon only: the user has no Intel Macs
     "CLANG_ENABLE_MODULES": "YES",
     "CODE_SIGN_STYLE": "Automatic",
-    "CURRENT_PROJECT_VERSION": "7",
+    "CURRENT_PROJECT_VERSION": "8",
     "DEAD_CODE_STRIPPING": "YES",
     "DEVELOPMENT_TEAM": TEAM,
     "ENABLE_HARDENED_RUNTIME": "YES",
     "ENABLE_USER_SCRIPT_SANDBOXING": "YES",
     "LOCALIZATION_PREFERS_STRING_CATALOGS": "YES",
     "MACOSX_DEPLOYMENT_TARGET": "14.0",
-    "MARKETING_VERSION": "1.0.6",
+    "MARKETING_VERSION": "1.0.7",
     "SDKROOT": "macosx",
     "SWIFT_EMIT_LOC_STRINGS": "YES",
     "SWIFT_VERSION": "5.0",

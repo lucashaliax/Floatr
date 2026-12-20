@@ -1,6 +1,6 @@
 # Floatr
 
-A Safari App Extension plus an invisible Mac app (no Dock icon, optional menu bar icon) that puts any video in Picture in Picture with a global shortcut (⌃⌥P by default) and controls the floating video from any app. Published at https://github.com/lucashaliax/Floatr (public, releases with `Floatr.zip`). User-facing docs: `README.md` / `README.pt-BR.md`.
+A Safari App Extension plus an invisible Mac app (no Dock icon, optional menu bar icon, not a login item: it runs only while Safari runs) that puts any video in Picture in Picture with a global shortcut (⌃⌥P by default) and controls the floating video from any app. Published at https://github.com/lucashaliax/Floatr (public, releases with `Floatr.zip`). User-facing docs: `README.md` / `README.pt-BR.md`.
 
 ## Layout
 
@@ -30,12 +30,14 @@ A Safari App Extension plus an invisible Mac app (no Dock icon, optional menu ba
 - The floating button is a pill with icon and "PiP" label: a bare 30 px icon looked like a dot.
 - Buttons inside players (`PLAYERS` in `content.js`) find the reference control (`before`, usually fullscreen) anywhere in the bar and insert next to it, copying its size; the icon has a fixed pixel size. YouTube's bar now holds `.ytp-right-controls-left` / `-right` groups (fullscreen is in the right one), and percentage-sized icons collapsed into a dot.
 - The content script avoids per-event work: DOM changes trigger at most one scan per 400 ms, the deep search for videos in shadow roots is reused for 2 s during scans, and the hover button works once per frame. Measured on a 15,000-element page changing 20×/s: 1.2 ms of work per second, versus 8.1 ms for PiPifier 1.4's script (which runs on every DOM change). Test hooks `window.__floatr.scanNow` / `applySettings` exist only when no Safari extension is present.
+- Apple Silicon only (`ARCHS = arm64` in `tools/gen_project.py`): the user has no Intel Macs.
+- The app follows Safari (1.0.7): it is not a login item (launch removes the old `SMAppService` registration). On each page `hello`, `CompanionLauncher` (in `PageRegistry.swift`) opens the app hidden if it isn't running (at most one try per 30 s; logged as "opening Floatr"). The app quits when Safari quits, or when its settings window closes while Safari is closed. Opened by hand with Safari closed, it shows settings. Global shortcuts therefore work only while Safari is open, which is when PiP is possible anyway.
 - `build.sh` kills the old `Floatr Extension.appex` process, because Safari otherwise keeps running the old extension.
 - Updates: `App/Updater.swift` (self-contained, also used as the template for other apps) reads `UpdateRepository` from Info.plist, downloads `Floatr.zip` from the latest release, and installs it only if the bundle id matches and the signature is valid with the same team. Test without UI: `open -a Floatr --args -FloatrRunUpdate YES`.
 
 ## Status
 
-- Current release: 1.0.6 (diagnostic log of every command, kept by the system).
+- Current release: 1.0.7 (app follows Safari instead of starting at login; Apple Silicon only).
 - Diagnostics: while handling a command, the page sends `trace` lines (site, route, chosen video state, PiP attempt and Safari's error) that the extension logs at notice level, so they persist. Read them with `log show --last 1h --style compact --predicate 'subsystem == "app.floatr.Floatr.Extension"'`. Use this first when the user reports "the shortcut didn't work": ask for the time.
 - Known open question: on 2026-11-23 about 15 shortcut presses on a YouTube tab reached the page (front tab, video playing with sound, command acknowledged) with no failure reported, yet the user saw no PiP; after reloading the tab it worked. No trace existed then, so the cause is unknown.
 - Memory: the app is ~8 MB at rest and ~14 MB after an update check (network libraries stay loaded); `build.sh` waits 15 s so a launch-time check doesn't show up as idle CPU.

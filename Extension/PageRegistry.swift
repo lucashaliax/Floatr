@@ -1,3 +1,4 @@
+import AppKit
 import SafariServices
 import os
 
@@ -181,5 +182,31 @@ final class GestureTarget {
         lock.lock(); defer { lock.unlock() }
         defer { page = nil }
         return Date().timeIntervalSince(date) < 3 ? page : nil
+    }
+}
+
+/// The Floatr app catches the global shortcut but doesn't start at login: Safari pages ask the
+/// extension for settings when they load, and the extension opens the app, hidden, if it isn't
+/// running. The app quits when Safari quits.
+enum CompanionLauncher {
+    private static let lock = NSLock()
+    private static var lastTry = Date.distantPast
+
+    static func ensureRunning() {
+        guard NSRunningApplication.runningApplications(withBundleIdentifier: Floatr.appBundleID).isEmpty else { return }
+        lock.lock()
+        // Every page load says hello; one attempt per 30 s is enough.
+        guard Date().timeIntervalSince(lastTry) > 30 else { lock.unlock(); return }
+        lastTry = Date()
+        lock.unlock()
+        // .../Floatr.app/Contents/PlugIns/Floatr Extension.appex → .../Floatr.app
+        let app = Bundle.main.bundleURL.deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        probeLog.notice("opening Floatr: \(app.path, privacy: .public)")
+        let config = NSWorkspace.OpenConfiguration()
+        config.activates = false
+        config.addsToRecentItems = false
+        NSWorkspace.shared.openApplication(at: app, configuration: config) { _, error in
+            if let error { probeLog.error("could not open Floatr: \(error.localizedDescription, privacy: .public)") }
+        }
     }
 }

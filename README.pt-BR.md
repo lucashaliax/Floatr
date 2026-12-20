@@ -67,7 +67,8 @@ Todos os atalhos podem ser trocados nos ajustes. Os controles funcionam em qualq
 - HUD na tela como o indicador de volume do sistema
 - Roda invisível (sem ícone no Dock); ícone na barra de menus opcional
 - Atualiza sozinho: Check for Updates no Sobre (e uma verificação automática semanal, opcional) baixa o último release, verifica a assinatura e reabre o app
-- Abre ao iniciar a sessão; interface em inglês e português
+- Nada inicia com o Mac: o Safari abre o Floatr em segundo plano ao carregar páginas, e o Floatr fecha junto com o Safari
+- Interface em inglês e português
 
 ## Requisitos
 

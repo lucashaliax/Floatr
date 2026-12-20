@@ -15,6 +15,7 @@ final class SafariExtensionHandler: SFSafariExtensionHandler {
         let info = userInfo ?? [:]
         switch ScriptMessage(rawValue: messageName) {
         case .hello:
+            CompanionLauncher.ensureRunning()
             // A page that (re)loads isn't floating anything, whatever we remembered about it.
             registry.clearPiP(ifStill: page)
             page.dispatchMessageToScript(withName: "settings", userInfo: SettingsStore.load().scriptPayload)

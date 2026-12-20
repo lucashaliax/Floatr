@@ -53,7 +53,6 @@ struct OnboardingView: View {
                 Spacer()
                 Button("Done") {
                     model.settings.onboardingDone = true
-                    if !model.launchAtLogin { model.setLaunchAtLogin(true) }
                     onDone()
                 }
                 .keyboardShortcut(.defaultAction)

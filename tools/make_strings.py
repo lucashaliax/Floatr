@@ -78,7 +78,6 @@ PT = {
  "On": "Ligado",
  "Open Safari Settings": "Abrir ajustes do Safari",
  "Open a video in Safari and press": "Abra um vídeo no Safari e pressione",
- "Open at login": "Abrir ao iniciar sessão",
  "Paused": "Pausado",
  "PiP off": "PiP desativado",
  "Picks the playing video, or the largest visible one": "Escolhe o vídeo que está tocando ou o maior visível",
